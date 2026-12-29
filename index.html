@@ -27,6 +27,14 @@ button:focus-visible,canvas:focus-visible{outline:3px solid var(--sun);outline-o
 main{position:relative;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 canvas.drag{cursor:grabbing}canvas.hit{cursor:pointer}
+.clock{position:absolute;left:16px;top:4px;width:min(430px,100% - 32px);background:#fff;color:#2b110b;border-radius:14px;padding:10px 14px 9px;box-shadow:0 2px 0 #0003;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.clock[hidden]{display:none}
+.clock b{font:800 32px/1 Gabarito,Figtree,sans-serif;font-variant-numeric:tabular-nums;min-width:78px}
+.clock input{width:100%;height:30px;margin:0;accent-color:#c8371f;cursor:pointer;display:block}
+.clock input:focus-visible{outline:3px solid #c8371f;outline-offset:1px;border-radius:6px}
+.clock button{min-height:44px}#cp{background:#2b110b;color:#fff;min-width:92px}.clock button:focus-visible{outline-color:#c8371f}
+.clock p{grid-column:1/-1;margin:0;font-size:14px;line-height:1.35}
+.clock #cn{grid-column:1/-1;justify-self:start;padding:0;text-decoration:underline;text-underline-offset:3px;min-height:32px}.clock #cn[hidden]{display:none}
 .zoom{position:absolute;left:16px;bottom:16px;display:flex;gap:6px}
 .zoom button{background:#fff;color:#2b110b;min-width:44px;box-shadow:0 2px 0 #0003}
 #go{position:absolute;right:16px;bottom:16px;background:var(--sun);color:#2b110b;box-shadow:0 2px 0 #0003}
@@ -48,8 +56,16 @@ ol{margin:0;padding-left:22px}li{margin:5px 0}li::marker{font-weight:700}
 .nav{display:flex;gap:8px;margin-top:18px}.nav button{flex:1;background:var(--fill)}.nav .next{background:var(--bg);color:#fff}
 .bar{display:flex;gap:4px;margin:12px 0}.bar i{height:6px;flex:1;border-radius:3px;background:var(--line)}.bar i.on{background:var(--sun)}
 @media(max-width:860px){body{grid-template:auto minmax(0,1.15fr) minmax(0,1fr)/minmax(0,1fr)}aside{border-radius:18px 18px 0 0;padding:16px}
-header{padding:10px 16px}.modes{width:100%}.modes button{flex:1;padding:6px 4px;font-size:14px}.zoom{left:10px;bottom:10px}#go{right:10px;bottom:10px}aside h2{font-size:25px}}
+header{padding:10px 16px}.modes{width:100%}.modes button{flex:1;padding:6px 4px;font-size:14px}.zoom{left:10px;bottom:10px}.clock{left:10px;top:0;width:calc(100% - 20px);padding:6px 12px;gap:0 10px}.clock b{font-size:26px;min-width:64px}#go{right:10px;bottom:10px}aside h2{font-size:25px}}
 @media(max-width:860px) and (max-height:560px){body{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}h1{font-size:20px}}
+aside{--w:light-dark(#e3c4b8,#5d3b31);--m:light-dark(#6b4fa0,#a98be0);--a:light-dark(#d9642a,#e0743a);--r:light-dark(#008a76,#22a594)}
+.hb{position:relative;display:block;height:16px;flex:1;background:linear-gradient(90deg,var(--line) 1px,#0000 1px) 0 0/10% 100%;border-right:1px solid var(--line)}
+.hb u{position:absolute;top:2px;bottom:2px;border-radius:3px;background:var(--w)}.hb .m{background:var(--m)}.hb .a{background:var(--a)}.hb .r{background:var(--r)}.hb .m,.hb .a,.hb .r{box-shadow:0 0 0 1.5px var(--card)}
+.hb::after{content:"";position:absolute;left:var(--now,0%);top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.hr{display:flex;align-items:center;gap:10px;width:100%;padding:4px 0;min-height:36px;text-align:left}.hr>span:first-child{width:66px;flex:none}
+.hx{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-left:76px}.one .hx{margin-left:0}.one .hb{height:20px}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin:8px 0 12px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.day{list-style:none;padding:0;margin:10px 0 0}.day li{display:flex;gap:12px;margin:6px 0}.day b{flex:none;white-space:nowrap;width:112px;font-variant-numeric:tabular-nums}
 .os{background:var(--fill);border-radius:12px;padding:12px 14px;margin:14px 0}.os h3{margin:0 0 4px}.os p{margin:4px 0}
 .pick{display:block;width:100%;text-align:left;background:var(--fill);margin:8px 0;padding:14px}.pick small{display:block;font-weight:400;font-size:14px;color:var(--soft);margin-top:3px}
 .play{width:100%;background:var(--ink);color:var(--card);margin-top:14px}
@@ -92,12 +108,13 @@ header{padding:10px 16px}.modes{width:100%}.modes button{flex:1;padding:6px 4px;
 <body>
 <header>
 <h1>Oficina Fuera de Cuadro</h1>
-<div class="acts"><div class="modes" role="group" aria-label="Momento del día">
-<button id="m-work" aria-pressed="true">Trabajo</button><button id="m-meet" aria-pressed="false">Reunión</button><button id="m-lunch" aria-pressed="false">Almuerzo</button><button id="m-play" aria-pressed="false">Recreo</button>
+<div class="acts"><div class="modes" role="group" aria-label="Ir a un momento de la jornada">
+<button data-h="480" data-r="recepcion">Entrada</button><button data-h="660" data-r="reuniones">Reunión</button><button data-h="780" data-r="comedor">Almuerzo</button><button data-h="960" data-r="juegos">Recreo</button><button data-h="1080" data-r="recepcion">Salida</button>
 </div><button id="m-jobs" aria-haspopup="dialog">Trabajos terminados</button></div>
 </header>
 <main>
 <canvas id="c" role="img" aria-label="Maqueta de la oficina vista desde arriba. La lista del panel permite elegir cada integrante y cada ambiente."></canvas>
+<div class="clock" id="clock"><b id="ct">8:00</b><input id="cr" type="range" min="480" max="1080" step="5" value="480" aria-label="Hora de la jornada, de 8 a 18"><button id="cp">Pausar</button><p id="cs"></p><button id="cn" hidden>Volver a la hora real</button></div>
 <div class="zoom"><button id="out" aria-label="Alejar">−</button><button id="in" aria-label="Acercar">+</button><button id="all">Ver todo</button></div>
 <button id="go">Verlos trabajar</button>
 </main>
@@ -193,10 +210,37 @@ const VIDEO={n:'Cómo se hace un video',f:'El resto del equipo entra cuando hace
 let REC=PLAN,TOUR=PLAN.s,auto=0;
 // Dónde va cada uno según el momento: x, y, mirada, pose, qué hace
 const SP={work:{},
-meet:{maria:[1.05,10.4,'r','sit','Escucha las rutas y elige.'],laura:[4.6,11.75,'b','sit','Ordena la charla y cierra el próximo paso.'],vera:[2.1,9.15,'l','sit','Cuida que la idea hable del público real.'],julian:[3.3,9.15,'l','sit','Anota frases que le gustan.'],sofia:[4.5,9.15,'l','sit','Dibuja lo que se va diciendo.'],flor:[5.65,10.4,'bl','sit','Calcula qué se puede hacer.'],nico:[2.2,11.75,'b','sit','Imagina cómo se filmaría.'],bruno:[3.4,11.75,'b','sit','Piensa qué conviene animar.'],tomas:[5.6,8.5,'l','point','Presenta las rutas A, B y C.']},
-lunch:{maria:[13.5,17.2,'l','eat','Almuerza con el equipo.'],laura:[17.75,18.3,'bl','eat'],flor:[14.6,17.2,'l','eat'],tomas:[15.7,17.2,'l','eat'],ana:[16.8,17.2,'l','eat'],nico:[13.5,19.35,'b','eat'],caro:[14.6,19.35,'b','eat'],paula:[15.7,19.35,'b','eat'],lucia:[16.8,19.35,'b','eat'],vera:[7.9,17.05,'l','sit'],sofia:[8.9,17.05,'l','sit'],julian:[9.9,17.05,'l','sit'],diego:[17.7,16.45,'b','cup'],martin:[11.2,18.3,'bl','sit'],bruno:[11.2,19.6,'bl','sit'],gaston:[25.75,19.2,'bl','stand'],ramiro:[21,19.35,'l','stand']},
-play:{maria:[22.6,19.5,'l','sit','Mira el partido desde el puf.'],bruno:[19.15,17.75,'r','bat'],lucia:[23.3,17.75,'bl','bat'],martin:[20.6,19.3,'l','stand'],paula:[20.6,20.75,'b','stand'],ramiro:[23.1,16.6,'b','stand'],vera:[7.9,17.05,'l','sit'],julian:[8.9,17.05,'l','sit'],ana:[9.9,17.05,'l','cup'],sofia:[11.2,18.3,'bl','sit'],caro:[11.2,19.6,'bl','sit'],diego:[17.7,16.45,'b','cup'],laura:[14.6,17.2,'l','cup'],flor:[15.7,17.2,'l','cup'],nico:[1.1,18.2,'r','sit'],tomas:[1.1,19.6,'r','sit'],gaston:[25.75,19.2,'bl','stand']}};
-const DO={comedor:{eat:'Almuerza con el equipo.',cup:'Se prepara un café.'},estar:{sit:'Descansa en la sala de estar.',cup:'Toma un café en el sillón.'},juegos:{bat:'Juega al ping-pong.',stand:'Juega un rato.'},banos:{stand:'Se lava las manos.'},recepcion:{sit:'Charla en la recepción.'}};
+meet:{maria:[1.05,10.4,'r','sit','Escucha las rutas y elige.'],laura:[4.6,11.75,'b','sit','Ordena la charla y cierra el próximo paso.'],vera:[2.1,9.15,'l','sit','Cuida que la idea hable del público real.'],julian:[3.3,9.15,'l','sit','Anota frases que le gustan.'],sofia:[4.5,9.15,'l','sit','Dibuja lo que se va diciendo.'],flor:[5.65,10.4,'bl','sit','Calcula qué se puede hacer.'],nico:[2.2,11.75,'b','sit','Imagina cómo se filmaría.'],bruno:[3.4,11.75,'b','sit','Piensa qué conviene animar.'],tomas:[5.6,8.5,'l','point','Presenta las rutas A, B y C.']}};
+// Jornada: la oficina abre de 8 a 18. Cada uno: entrada, salida, por qué eligió ese horario y sus cortes
+// Corte: [desde, hasta, tipo (r recreo, a almuerzo, m reunión), x, y, mirada, pose, qué hace]
+const AB=480,CI=1080,h_=(a,b=0)=>a*60+b;
+const TABLE=[[13.5,17.2,'l'],[14.6,17.2,'l'],[15.7,17.2,'l'],[16.8,17.2,'l'],[13.5,19.35,'b'],[14.6,19.35,'b'],[15.7,19.35,'b'],[16.8,19.35,'b'],[17.75,18.3,'bl']];
+const lun=(h,n,x='Almuerza en el comedor.')=>[h_(h),h_(h+1),'a',...TABLE[n],'eat',x];
+const SOFA=[[7.9,17.05,'l','sit'],[8.9,17.05,'l','sit'],[9.9,17.05,'l','sit'],[11.2,18.3,'bl','sit'],[11.2,19.6,'bl','sit']],CAFE=[17.7,16.45,'b','cup'],PING=[[19.15,17.75,'r','bat'],[23.3,17.75,'bl','bat']],METE=[[20.6,19.3,'l','stand'],[20.6,20.75,'b','stand']],ARCA=[23.1,16.6,'b','stand'],PUF=[22.6,19.5,'l','sit'],RECE=[[1.1,18.2,'r','sit'],[1.1,19.6,'r','sit']];
+const rec=(a,b,s,x)=>[a,b,'r',...s,x];
+const HO={
+maria:[8,18,'Maneja sus propios horarios.',[rec(h_(10,20),h_(10,45),SOFA[4],'Hace una pausa en la sala de estar.'),lun(13,1,'Almuerza con el equipo.'),rec(h_(16),h_(16,20),SOFA[3],'Descansa un rato en el sillón.')]],
+laura:[8,16,'Entra temprano para leer los pedidos con la oficina en silencio.',[rec(h_(9,30),h_(9,50),CAFE,'Se prepara un café.'),lun(13,2),rec(h_(14,45),h_(15,5),RECE[0],'Charla con Ana en la recepción.')]],
+flor:[10,18,'Se queda hasta el cierre para confirmar lo que se filma al día siguiente.',[rec(h_(12,15),h_(12,35),CAFE,'Se prepara un café.'),lun(14,0),rec(h_(16,15),h_(16,35),SOFA[4],'Descansa en la sala de estar.')]],
+vera:[9,17,'Prefiere investigar a la mañana y ordenar lo que encontró a la tarde.',[rec(h_(10,30),h_(10,50),CAFE,'Se prepara un café.'),lun(13,3),rec(h_(15,30),h_(15,55),SOFA[0],'Charla con Sofía en el sillón.')]],
+diego:[8,16,'Mira los números a primera hora, antes de que empiecen las consultas.',[rec(h_(9,50),h_(10,10),CAFE,'Se prepara un café.'),lun(12,0),rec(h_(14,20),h_(14,45),ARCA,'Juega una partida en el arcade.')]],
+tomas:[10,18,'Las ideas le salen mejor a la tarde, así que entra más tarde.',[rec(h_(12,30),h_(12,50),RECE[0],'Cambia de aire en la recepción.'),lun(14,1),rec(h_(16,30),h_(16,55),PUF,'Piensa en otra cosa desde el puf.')]],
+julian:[8,16,'Escribe de mañana, cuando todavía no hay ruido.',[rec(h_(10),h_(10,25),SOFA[0],'Lee en el sillón.'),lun(12,1),rec(h_(14,15),h_(14,40),METE[0],'Juega al metegol con Nico.')]],
+sofia:[9,17,'Elige los colores con luz de día y por eso no entra tarde.',[rec(h_(10,15),h_(10,40),SOFA[1],'Dibuja en el sillón, sin pantalla.'),lun(13,6),rec(h_(15,30),h_(15,55),SOFA[1],'Charla con Vera en el sillón.')]],
+nico:[8,16,'Arranca temprano para aprovechar la luz de la mañana.',[rec(h_(9,40),h_(10,5),METE[1],'Juega al metegol con Paula.'),lun(12,4),rec(h_(14,15),h_(14,40),METE[1],'Juega al metegol con Julián.')]],
+caro:[8,16,'Entra con Nico, porque la luz de la mañana no espera.',[rec(h_(10),h_(10,20),SOFA[3],'Descansa la vista en la sala de estar.'),lun(12,5),rec(h_(14,30),h_(15),PING[0],'Juega al ping-pong con Paula.')]],
+martin:[9,17,'Edita en tandas largas y corta cuando termina cada una.',[rec(h_(10,30),h_(11),PING[0],'Juega al ping-pong con Ramiro.'),lun(13,7),rec(h_(16),h_(16,30),PING[0],'Juega al ping-pong con Bruno.')]],
+bruno:[10,18,'Anima a la tarde, cuando ya recibió los diseños de Sofía.',[rec(h_(12,15),h_(12,45),ARCA,'Juega una partida en el arcade.'),lun(14,4),rec(h_(16),h_(16,30),PING[1],'Juega al ping-pong con Martín.')]],
+paula:[8,16,'Deja las publicaciones del día listas a primera hora.',[rec(h_(9,40),h_(10,5),METE[0],'Juega al metegol con Nico.'),lun(12,2),rec(h_(14,30),h_(15),PING[1],'Juega al ping-pong con Caro.')]],
+lucia:[10,18,'Se queda hasta el cierre para contestar los mensajes de la tarde.',[rec(h_(12,20),h_(12,45),PING[1],'Juega al ping-pong con Gastón.'),lun(14,2),rec(h_(16,30),h_(16,50),SOFA[2],'Descansa en la sala de estar.')]],
+gaston:[10,18,'Revisa las campañas al final del día, con más datos.',[rec(h_(12,20),h_(12,45),PING[0],'Juega al ping-pong con Lucía.'),lun(13,8),rec(h_(15,50),h_(16,15),METE[0],'Juega al metegol con Ramiro.')]],
+ramiro:[9,17,'Reparte el día en bloques: la web a la mañana y los mails a la tarde.',[rec(h_(10,30),h_(11),PING[1],'Juega al ping-pong con Martín.'),lun(14,5),rec(h_(15,50),h_(16,15),METE[1],'Juega al metegol con Gastón.')]],
+ana:[8,16,'Entra temprano porque los periodistas llaman a la mañana.',[rec(h_(10,20),h_(10,40),SOFA[2],'Lee los diarios en el sillón.'),lun(12,6),rec(h_(14,45),h_(15,5),RECE[1],'Charla con Laura en la recepción.')]]};
+const HOME=[3.1,21.15,'b','stand',''];
+T.forEach(p=>{const[a,b,x,c]=HO[p.id],m=SP.meet[p.id];p.h={a:a*60,b:b*60,x,c:c.map(k=>({a:k[0],b:k[1],k:k[2],s:k.slice(3)})).concat(m?[{a:h_(11),b:h_(11,45),k:'m',s:m}]:[]).sort((i,j)=>i.a-j.a)}});
+const hh=m=>m%60?`${m/60|0}:${String(m%60|0).padStart(2,'0')}`:''+m/60,h5=m=>`${m/60|0}:${String(m%60|0).padStart(2,'0')}`;
+// Dónde está cada uno a una hora: lugar y tipo (w en su puesto, h fuera de la oficina)
+const spot=(p,m)=>{if(m<p.h.a||m>=p.h.b)return[HOME,'h'];const c=p.h.c.find(c=>m>=c.a&&m<c.b);return c?[c.s,c.k]:[SP.work[p.id],'w']};
 // ---------- Proyección y dibujo ----------
 const cv=document.getElementById('c'),g=cv.getContext('2d'),C=.866,S=.5,TAU=Math.PI*2;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -263,7 +307,7 @@ wall(0,7.54,6.6,.12,.6);wall(8,7.54,20,.12,.6);wall(6.54,7.6,.12,6,.85);wall(7.9
 [[0,2.4],[4.2,2.4],[8,4],[14,5],[21,3],[26,2]].forEach(([x,w])=>wall(x,13.54,w,.12,.28));
 [[0,2.7],[4.5,2],[8.1,4.1],[13.7,4.9],[20.1,6.5]].forEach(([x,w])=>wall(x,15.14,w,.12,.5));
 [6,12.2,18.6].forEach(x=>wall(x-.06,15.2,.12,4.6,.85));wall(24.5,15.2,.12,2.6,.85);wall(24.5,17.8,.12,2.7,1.95);wall(24.5,20.5,.12,.7,.85);
-wall(0,21.1,28,.1,.16);wall(27.9,7.6,.1,13.6,.16);wall(33.3,0,.1,7.6,.16);wall(28,7.5,5.3,.1,.16);
+wall(0,21.1,2.3,.1,.16);wall(3.9,21.1,24.1,.1,.16);I.push({k:-1,fn:()=>floor(2.3,21.22,()=>{rr(0,0,1.6,.56,.06,'#5d3b28');txt('8 a 18',.8,.42,.4,'#ffd23f','center',800)})});wall(27.9,7.6,.1,13.6,.16);wall(33.3,0,.1,7.6,.16);wall(28,7.5,5.3,.1,.16);
 // cubículos
 const cub=(id,x,y,hang,c,fn)=>{board(x-1.1,y+.06,2.2,1.4,hang?.85:.72,SC[id],hang);chair(x,y+1.05,sh3(by[id].c));desk(x,y+1.4,c,()=>{laptop(x+.05,y+1.5);fn&&fn(x,y+1.4)});SP.work[id]=[x,y+1.05,'l',id==='ana'?'phone':'type',by[id].now,x+1.22]};
 const sh3=c=>c==='#1f1b2e'?'#4a4356':c;
@@ -326,10 +370,10 @@ books(8.6,15.4,2.6,3);add(6.5,16.4,.4,.4,()=>{const a=P(6.7,16.6),b=P(6.7,16.6,1
 add(13.9,15.35,3.3,.7,()=>{box(13.9,15.35,0,3.3,.7,.9,'#e8743b');box(13.9,15.35,.9,3.3,.72,.06,'#fff');wallY(14,16.05,.08,.75,()=>{for(let i=0;i<4;i++){rr(.05+i*.8,0,.72,.75,.04,'#f08a55');rr(.62+i*.8,.1,.05,.2,.02,'#fff')}});box(14.2,15.45,.96,.65,.45,.02,'#8f93a1');[0,1].forEach(i=>{const[a,b]=P(15.5+i*.4,15.7,.97);dot(a,b,.16,'#2b2735',.09)});box(16.4,15.45,.96,.5,.4,.5,'#2b2735');const[a,b]=P(16.65,15.85,1.15);dot(a,b,.05,'#ff3b30')},-.3);
 add(17.4,15.35,.8,.75,()=>{box(17.4,15.35,0,.8,.7,1.75,'#d8e6ea');wallY(17.45,16.05,.05,1.65,()=>{ln([[.02,.6],[.68,.6]],'#93a7ad',.03);rr(.1,.2,.05,.3,.02,'#7a8f96');rr(.1,.7,.05,.4,.02,'#7a8f96');rr(.4,.8,.14,.14,.02,'#ffd23f');rr(.5,.98,.12,.12,.02,'#e0567a')})},-.4);
 const pl=(x,y)=>{const[a,b]=P(x,y,.79);dot(a,b,.2,'#fff',.11);dot(a,b,.12,'#e8743b',.06);dot(a+.03,b-.02,.05,'#3f8f4f',.03)};
-add(13,17.65,4.3,1.25,()=>{[13.15,17.05].forEach(x=>[17.75,18.7].forEach(y=>box(x,y,0,.1,.1,.7,'#8d5a3a')));box(13,17.65,.7,4.3,1.25,.08,'#d9a273');if(mode==='lunch')[13.5,14.6,15.7,16.8].forEach(x=>{pl(x,17.95);pl(x,18.6)});if(mode==='lunch')pl(17.05,18.28);cyl(15.15,18.28,.78,.17,.12,'#ffd23f');const[a,b]=P(15.15,18.28,.92);dot(a-.06,b,.07,'#c8371f');dot(a+.06,b-.01,.07,'#3f8f4f')});
+add(13,17.65,4.3,1.25,()=>{[13.15,17.05].forEach(x=>[17.75,18.7].forEach(y=>box(x,y,0,.1,.1,.7,'#8d5a3a')));box(13,17.65,.7,4.3,1.25,.08,'#d9a273');T.forEach(p=>{if(p.s[3]==='eat'&&!p.path.length)p.s[2]==='bl'?pl(17.05,18.28):pl(p.s[0],p.s[2]==='l'?17.95:18.6)});cyl(15.15,18.28,.78,.17,.12,'#ffd23f');const[a,b]=P(15.15,18.28,.92);dot(a-.06,b,.07,'#c8371f');dot(a+.06,b-.01,.07,'#3f8f4f')});
 [13.5,14.6,15.7,16.8].forEach(x=>{chair(x,17.2,'#2f8f83');chair(x,19.35,'#2f8f83','s')});chair(17.75,18.3,'#2f8f83','x');plant(18,20.4,1.1);
 // juegos
-add(19.6,17,3.2,1.5,()=>{[19.75,22.5].forEach(x=>[17.1,18.25].forEach(y=>box(x,y,0,.1,.1,.62,'#2b2735')));box(19.6,17,.62,3.2,1.5,.07,'#1f6fb0');const L=(a,b)=>ln([a,b],'#fff',.03);L(P(19.6,17.75,.7),P(22.8,17.75,.7));poly([P(21.2,16.95,.9),P(21.2,18.55,.9),P(21.2,18.55,.69),P(21.2,16.95,.69)],'#ffffffaa');if(mode==='play'){const q=calm?.4:t*1.1%2,u=q<1?q:2-q;const[a,b]=P(19.7+u*3,17.5+Math.sin(t)*.2,.8+Math.sin(u*Math.PI)*.55);dot(a,b,.06,'#fff')}});
+add(19.6,17,3.2,1.5,()=>{[19.75,22.5].forEach(x=>[17.1,18.25].forEach(y=>box(x,y,0,.1,.1,.62,'#2b2735')));box(19.6,17,.62,3.2,1.5,.07,'#1f6fb0');const L=(a,b)=>ln([a,b],'#fff',.03);L(P(19.6,17.75,.7),P(22.8,17.75,.7));poly([P(21.2,16.95,.9),P(21.2,18.55,.9),P(21.2,18.55,.69),P(21.2,16.95,.69)],'#ffffffaa');if(T.filter(p=>p.s[3]==='bat'&&!p.path.length).length>1){const q=calm?.4:t*1.1%2,u=q<1?q:2-q;const[a,b]=P(19.7+u*3,17.5+Math.sin(t)*.2,.8+Math.sin(u*Math.PI)*.55);dot(a,b,.06,'#fff')}});
 add(19.8,19.65,1.7,.8,()=>{[19.85,21.3].forEach(x=>[19.7,20.3].forEach(y=>box(x,y,0,.1,.1,.55,'#5d3b28')));box(19.8,19.65,.5,1.7,.8,.3,'#8d5a3a','#3f8f4f');[0,1,2,3].forEach(i=>{ln([P(20.05+i*.4,19.5,.88),P(20.05+i*.4,20.6,.88)],'#d8d8de',.035);[.2,.4,.6].forEach(k=>{const[a,b]=P(20.05+i*.4,19.65+k,.88);rr(a-.03,b-.07,.06,.14,.02,i%2?'#c8371f':'#2563a8')})})});
 add(22.7,15.4,.8,.75,()=>{box(22.7,15.4,0,.8,.7,.85,'#6b4fa0');box(22.7,15.4,.85,.8,.35,.9,'#6b4fa0');wallY(22.76,15.75,1,.5,()=>{rr(0,0,.68,.5,.03,'#17131f');const x=.1+Math.abs(Math.sin(t))*.4;rr(x,.38,.14,.05,0,'#ffd23f');[0,1,2].forEach(i=>rr(.1+i*.18,.1,.1,.08,0,'#e0567a'))});const[a,b]=P(23,15.95,.88);dot(a,b,.05,'#ffd23f');const[c,d]=P(23.25,15.95,.88);dot(c,d,.05,'#c8371f')},-.2);
 [[22.6,19.5,'#e0567a'],[23.3,20.1,'#ffd23f']].forEach(([x,y,c])=>add(x-.3,y-.3,.6,.6,()=>{const[a,b]=P(x,y,.2);dot(a,b+.05,.46,sh(c,.8),.34);dot(a,b-.06,.38,c,.26)}));
@@ -342,11 +386,11 @@ add(24.65,18.1,.7,2.3,()=>{wallX(24.63,20.3,1.02,.75,()=>{rr(0,0,2.4,.75,.06,'#f
 plant(7.3,7.9,.9);plant(32.9,6.9,.9);plant(.5,14.4,.9);plant(27.4,14.4,.9);
 I.sort((a,b)=>a.k-b.k);
 // ---------- Personas ----------
-let mode='work';
-T.forEach(p=>{const s=SP.work[p.id];p.x=s[0];p.yy=s[1];p.s=s;p.path=[]});
-const drawP=p=>{const mv=p.path.length>0,[ax,ay]=P(p.x,p.yy),dir=mv?p.dir:p.s[2],pose=mv?'walk':p.s[3],back=dir[0]==='b',dx=dir==='l'||dir==='bl'?-1:1,skin=SK[p.sk],ph=p.n.length;
+let mode='day';
+const put=(p,s)=>{p.x=s[0];p.yy=s[1];p.s=s;p.path=[];p.wait=0};T.forEach(p=>put(p,SP.work[p.id]));const gone=p=>p.s===HOME&&!p.path.length;
+const drawP=p=>{if(p.yy>=21.1)return;const mv=p.path.length>0&&!(p.wait>0),[ax,ay]=P(p.x,p.yy),dir=mv?p.dir:p.s[2],pose=mv?'walk':p.s[3],back=dir[0]==='b',dx=dir==='l'||dir==='bl'?-1:1,skin=SK[p.sk],ph=p.n.length;
  const sit=!mv&&['sit','type','eat','phone'].includes(pose)||(!mv&&pose==='cup'&&dir==='l');
- g.save();g.translate(ax,ay);if(p===sel){dot(0,0,.62+Math.sin(t*4)*.04,'#ffd23f',.34)}if(!sit)dot(0,0,.32,'#0003',.17);
+ g.save();if(p.yy>20.6&&p.x<6)g.globalAlpha=(21.15-p.yy)/.55;g.translate(ax,ay);if(p===sel){dot(0,0,.62+Math.sin(t*4)*.04,'#ffd23f',.34)}if(!sit)dot(0,0,.32,'#0003',.17);
  const pant=['#3b3f55','#5d4a3f','#2b2735'][ph%3];
  if(sit){if(!back)[-.1,.1].forEach(k=>ln([[k,-.48],[k+dx*.3,-.36],[k+dx*.3,-.05]],pant,.15));g.translate(0,.16)}
  else{const w=mv?Math.sin(t*11)*.16:0;ln([[-.1,-.6],[-.1+w,-.04]],pant,.17);ln([[.1,-.6],[.1-w,-.04]],pant,.17)}
@@ -375,18 +419,18 @@ const drawP=p=>{const mv=p.path.length>0,[ax,ay]=P(p.x,p.yy),dir=mv?p.dir:p.s[2]
  g.restore()};
 // ---------- Recorridos ----------
 const roomAt=(x,y)=>R.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.d);
-const out=(x,y)=>{const r=roomAt(x,y);if(!r)return{p:[],c:y<10?6.8:14.4,x};const e=r.y+r.d<7?[6,6.8]:r.y>14?[15.2,14.4]:[13.6,14.4];return{p:[[r.dx,e[0]+(e[1]<e[0]?.9:-.9)],[r.dx,e[1]]],c:e[1],x:r.dx}};
-const send=(p,m)=>{const s=SP[m][p.id]||SP.work[p.id];if(s===p.s&&!p.path.length)return;
+const out=(x,y)=>{const r=roomAt(x,y);if(!r)return{p:[],c:y<10?6.8:14.4,x};const e=r.y+r.d<7?[6,6.8]:r.y>14?[15.2,14.4]:[13.6,14.4];const v=r.id!=='recepcion'?[]:y>20.5?[[3.1,19],[1.85,17.9],[1.85,16.1]]:[[1.85,16.1]];return{p:[...v,[r.dx,e[0]+(e[1]<e[0]?.9:-.9)],[r.dx,e[1]]],c:e[1],x:r.dx}};
+const send=(p,s,wait=0)=>{if(s===p.s)return;p.wait=wait;
  const a=out(p.x,p.yy),b=out(s[0],s[1]),q=[];
  if(roomAt(p.x,p.yy)!==roomAt(s[0],s[1])){if(p.s[5]&&!p.path.length)q.push([p.s[5],p.yy],[p.s[5],p.yy+1.6]);q.push(...a.p);if(a.c!==b.c)q.push([7.3,a.c],[7.3,b.c]);q.push(...b.p.reverse());if(s[5])q.push([s[5],s[1]+1.6],[s[5],s[1]])}
  q.push([s[0],s[1]]);p.s=s;p.path=q;if(calm){p.x=s[0];p.yy=s[1];p.path=[]}};
-const step=dt=>T.forEach(p=>{let m=dt*6;while(m>0&&p.path.length){const[x,y]=p.path[0],a=x-p.x,b=y-p.yy,l=Math.hypot(a,b);if(l<=m){p.x=x;p.yy=y;p.path.shift();m-=l}else{p.x+=a/l*m;p.yy+=b/l*m;m=0;p.dir=Math.abs(a)>Math.abs(b)?(a>0?'r':'bl'):(b>0?'l':'b')}}});
-const doing=p=>{if(p.s===SP.work[p.id])return by[p.id].now;if(p.s[4])return p.s[4];const r=roomAt(p.s[0],p.s[1]);if(r.id==='comedor'&&p.s[2]==='l'&&p.s[3]==='cup')return'Toma un café en la mesa.';return DO[r.id]?.[p.s[3]]||''};
+const step=dt=>T.forEach(p=>{if(p.wait>0){p.wait-=dt;return}let m=dt*6;while(m>0&&p.path.length){const[x,y]=p.path[0],a=x-p.x,b=y-p.yy,l=Math.hypot(a,b);if(l<=m){p.x=x;p.yy=y;p.path.shift();m-=l}else{p.x+=a/l*m;p.yy+=b/l*m;m=0;p.dir=Math.abs(a)>Math.abs(b)?(a>0?'r':'bl'):(b>0?'l':'b')}}});
+const doing=p=>{if(p.s===SP.work[p.id])return by[p.id].now;if(p.s===HOME)return clk<p.h.a?`Todavía no empezó su turno. Entra a las ${hh(p.h.a)}.`:`Ya terminó su turno. Vuelve mañana a las ${hh(p.h.a)}.`;return p.s[4]};
 // ---------- Cámara ----------
 let W=1,Hh=1,D=1,cam={x:3,y:11,s:20},to=null,sel=null,hov=null,tour=-1,fly=null;
 const B={x0:-20.4,x1:31.2,y0:-3.6,y1:27.4};
-const fit=()=>Math.min(W/(B.x1-B.x0),(Hh-20)/(B.y1-B.y0));
-const home=now=>{const c={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2,s:fit()};if(now)cam={...c};else to=c};
+const fit=()=>Math.min(W/(B.x1-B.x0),(Hh-96)/(B.y1-B.y0));
+const home=now=>{const c={x:(B.x0+B.x1)/2,y:(B.y0+B.y1)/2-38/fit(),s:fit()};if(now)cam={...c};else to=c};
 const look=(x,y,s,z=0)=>{const[a,b]=P(x,y,z);to={x:a,y:b,s:Math.max(s,fit())};if(calm){cam=to;to=null}wake()};
 const zoom=(k,px=W/2,py=Hh/2)=>{const s=Math.min(170,Math.max(fit()*.9,cam.s*k)),x=cam.x+(px-W/2)/cam.s,y=cam.y+(py-Hh/2)/cam.s;cam={s,x:x-(px-W/2)/s,y:y-(py-Hh/2)/s};to=null;wake()};
 const clampCam=()=>{cam.x=Math.max(B.x0,Math.min(B.x1,cam.x));cam.y=Math.max(B.y0,Math.min(B.y1,cam.y))};
@@ -403,25 +447,25 @@ const render=()=>{
  while(j<q.length)drawP(q[j++].p);
  g.setTransform(D,0,0,D,0,0);
  const arc=(a,b,n=1)=>{const p=scr(a.x,a.yy,1.9),r=scr(b.x,b.yy,1.9),m=[(p[0]+r[0])/2,(p[1]+r[1])/2-Math.hypot(p[0]-r[0],p[1]-r[1])*.28-20];const f=u=>[(1-u)**2*p[0]+2*u*(1-u)*m[0]+u*u*r[0],(1-u)**2*p[1]+2*u*(1-u)*m[1]+u*u*r[1]];g.beginPath();g.moveTo(...p);for(let i=1;i<=24*n;i++)g.lineTo(...f(i/24));return f};
- const sp=sel?.how?sel:null;if(sp&&tour<0)sel.w.forEach(id=>{arc(sel,by[id]);g.strokeStyle='#2b110b';g.lineWidth=5;g.setLineDash([]);g.globalAlpha=.35;g.stroke();g.globalAlpha=1;g.strokeStyle='#ffd23f';g.lineWidth=3;g.setLineDash([2,8]);g.lineDashOffset=-t*18;g.lineCap='round';g.stroke();g.setLineDash([])});
- const used=[];const tag=(p,on)=>{const[x,y]=scr(p.x,p.yy,p.path.length||!['type','sit','eat','phone'].includes(p.s[3])?1.95:1.82),n=p.n.split(' ')[0]+(cam.s>40&&mode==='work'&&!p.path.length&&OS[p.id]?': '+OS[p.id][0]:'');g.font='600 13px Figtree,system-ui,sans-serif';const w=g.measureText(n).width+14;if(!on&&used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<21))return;used.push([x,y,w]);g.beginPath();g.roundRect(x-w/2,y-21,w,20,10);g.fillStyle=on?'#ffd23f':'#fff';g.fill();g.fillStyle='#2b110b';g.textAlign='center';g.fillText(n,x,y-6.5)};
- if(sp)tag(sel,1);q.slice().reverse().forEach(({p})=>{if(p!==sel&&(cam.s>19||p===hov||sp?.w.includes(p.id)))tag(p,p===hov)});
+ const sp=sel?.how?sel:null;if(sp&&tour<0&&!gone(sel))sel.w.forEach(id=>{if(gone(by[id]))return;arc(sel,by[id]);g.strokeStyle='#2b110b';g.lineWidth=5;g.setLineDash([]);g.globalAlpha=.35;g.stroke();g.globalAlpha=1;g.strokeStyle='#ffd23f';g.lineWidth=3;g.setLineDash([2,8]);g.lineDashOffset=-t*18;g.lineCap='round';g.stroke();g.setLineDash([])});
+ const used=[];const tag=(p,on)=>{const[x,y]=scr(p.x,p.yy,p.path.length||!['type','sit','eat','phone'].includes(p.s[3])?1.95:1.82),n=p.n.split(' ')[0]+(cam.s>40&&p.s===SP.work[p.id]&&!p.path.length&&OS[p.id]?': '+OS[p.id][0]:'');g.font='600 13px Figtree,system-ui,sans-serif';const w=g.measureText(n).width+14;if(!on&&used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<21))return;used.push([x,y,w]);g.beginPath();g.roundRect(x-w/2,y-21,w,20,10);g.fillStyle=on?'#ffd23f':'#fff';g.fill();g.fillStyle='#2b110b';g.textAlign='center';g.fillText(n,x,y-6.5)};
+ if(sp&&!gone(sel))tag(sel,1);q.slice().reverse().forEach(({p})=>{if(p!==sel&&p.yy<20.9&&(cam.s>19||p===hov||sp?.w.includes(p.id)))tag(p,p===hov)});
  if(fly){const f=arc(by[fly.a],by[fly.b],0),[x,y]=f(fly.u);g.beginPath();g.roundRect(x-20,y-15,40,30,5);g.fillStyle='#ffd23f';g.fill();g.strokeStyle='#2b110b';g.lineWidth=3;g.stroke();g.beginPath();g.moveTo(x-18,y-12);g.lineTo(x,y+3);g.lineTo(x+18,y-12);g.stroke()}
 };
 let last=0,raf=0,need=true;
 const wake=()=>{need=true;if(!raf)raf=requestAnimationFrame(frame)};
 const frame=ts=>{raf=0;const dt=Math.min(.1,(ts-last)/1000);
- if(ts-last>=(to||fly||drag?14:31)){last=ts;if(!calm)t+=dt;step(dt);
+ if(ts-last>=(to||fly||drag?14:31)){last=ts;if(!calm)t+=dt;if(run&&mode==='day')setClk(clk+dt*2);step(dt);
   if(to){const k=1-Math.pow(.0025,dt);cam.x+=(to.x-cam.x)*k;cam.y+=(to.y-cam.y)*k;cam.s+=(to.s-cam.s)*k;if(Math.abs(to.s-cam.s)<.05&&Math.hypot(to.x-cam.x,to.y-cam.y)<.01){cam=to;to=null}}
   if(fly){fly.u+=dt/1.1;if(fly.u>=1||calm)fly=null}
   clampCam();render();need=false}
- if(!document.hidden&&(!calm||to||fly||need))raf=requestAnimationFrame(frame)};
+ if(!document.hidden&&(!calm||to||fly||need||run))raf=requestAnimationFrame(frame)};
 document.addEventListener('visibilitychange',()=>document.hidden||wake());
 let drag=null,first=true;
 const size=new ResizeObserver(()=>{const b=cv.getBoundingClientRect();W=b.width;Hh=b.height;D=Math.min(2,devicePixelRatio||1);cv.width=W*D;cv.height=Hh*D;if(first){home(true);if(W<600){const[a,b2]=P(16,6);cam={x:a,y:b2,s:21}}first=false}render();wake()});size.observe(cv);
 // ---------- Toques ----------
 const inv=(px,py)=>{const X=(px-W/2)/cam.s+cam.x,Y=(py-Hh/2)/cam.s+cam.y;return[(X/C+Y/S)/2,(Y/S-X/C)/2]};
-const pick=(px,py)=>{const c=T.map(p=>{const[x,y]=scr(p.x,p.yy,.95);return{p,a:Math.abs(px-x)/Math.max(17,cam.s*.42),b:Math.abs(py-y)/Math.max(24,cam.s*1.05)}}).filter(o=>o.a<1&&o.b<1).sort((m,n)=>m.a+m.b-n.a-n.b)[0];return c?c.p:roomAt(...inv(px,py))||null};
+const pick=(px,py)=>{const c=T.filter(p=>p.yy<21).map(p=>{const[x,y]=scr(p.x,p.yy,.95);return{p,a:Math.abs(px-x)/Math.max(17,cam.s*.42),b:Math.abs(py-y)/Math.max(24,cam.s*1.05)}}).filter(o=>o.a<1&&o.b<1).sort((m,n)=>m.a+m.b-n.a-n.b)[0];return c?c.p:roomAt(...inv(px,py))||null};
 const pts=new Map();const at=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,at(e));drag={m:pts.size>1?99:0};to=null;wake()});
 cv.addEventListener('pointermove',e=>{const n=at(e);if(!pts.has(e.pointerId)){const h=pick(...n);if(h!==hov){hov=h;cv.classList.toggle('hit',!!h);wake()}return}
@@ -438,18 +482,44 @@ const top_=`<div class="top"><button data-home>Todo el equipo</button></div>`;
 const eq=f=>T.filter(f).map(p=>`<button data-p="${p.id}">${p.n}<small>${p.r}</small></button>`).join('');
 const mine=p=>{const l=JB.filter(j=>j.q.includes(p.id));return l.length?`<h3>Sus trabajos terminados</h3><div class="list">${l.map(j=>`<button data-job="${j.id}">${j.n}<small>${j.e}</small></button>`).join('')}</div>`:''};
 const os=p=>{const o=OS[p.id];return `<div class="os"><h3>Para OSRJA</h3>${o?`<p>${o[1]}</p>`:'<p>Entra cuando el pedido lo necesita.</p>'}</div>${mine(p)}`};
-const list=()=>{side.innerHTML=`<h2>16 agentes y 14 ambientes</h2><div class="now">Los integrantes son agentes de inteligencia artificial, no personas reales. Las decisiones las toma el área de Comunicación.</div><p class="soft">Tocá a alguien para ver cómo trabaja. Arrastrá para recorrer la oficina.</p><h3>Arman el plan</h3><div class="list">${eq(p=>OS[p.id]?.[3])}</div><h3>El resto del equipo</h3><div class="list">${eq(p=>!OS[p.id]?.[3])}</div><h3>Los ambientes</h3><div class="list">${R.map(r=>`<button data-r="${r.id}">${r.n}</button>`).join('')}</div>`};
-const who=p=>{const i=T.indexOf(p);side.innerHTML=`${top_}<h2>${p.n}</h2><p class="soft">${p.yo?'Trae los pedidos y decide.':`${p.r}. Agente de inteligencia artificial.`}</p><div class="now">${doing(p)}</div>${os(p)}<h3>${p.yo?'Qué hace':'Cómo trabaja'}</h3><ol>${p.how.map(s=>`<li>${s}</li>`).join('')}</ol><h3>${p.yo?'Qué aporta':'Qué entrega'}</h3><p>${p.out}</p><h3>Con quién ${p.yo?'se cruza':'se cruza'}</h3><div class="row">${p.w.map(x=>chip(by[x])).join('')}</div><h3>${p.yo?'Su':'Su'} puesto</h3><div class="row"><button class="who" data-r="${p.room}">${room[p.room].n}</button></div><div class="nav"><button data-p="${T[(i+T.length-1)%T.length].id}">Anterior</button><button class="next" data-p="${T[(i+1)%T.length].id}">Siguiente</button></div>`};
-const space=r=>{const l=T.filter(p=>roomAt(p.s[0],p.s[1])===r);side.innerHTML=`${top_}<h2>${r.n}</h2><p>${r.t}</p><h3>Qué tiene</h3><ul style="margin:0;padding-left:20px">${r.k.map(k=>`<li>${k}</li>`).join('')}</ul><h3>Quién está ahora</h3>${l.length?`<div class="row">${l.map(chip).join('')}</div>`:'<p class="soft">Nadie por el momento.</p>'}`};
-const open=h=>{stop();tour=-1;fly=null;sel=h;const big=W>600?1:.8;if(h.how){who(h);look(h.s[0]+.3,h.s[1]+.2,74*big,.9)}else{space(h);look(h.x+h.w/2,h.y+h.d/2,Math.min(W/((h.w+h.d)*C+1),Hh/((h.w+h.d)*S+2.6)),.7)}side.scrollTop=0};
-const mood=m=>{mode=m;['work','meet','lunch','play'].forEach(k=>$('m-'+k).setAttribute('aria-pressed',k===m));T.forEach(p=>send(p,m));wake()};
+const KN={w:'En su puesto',m:'Reunión',a:'Almuerzo',r:'Recreo'},pc=m=>((m-AB)/(CI-AB)*100).toFixed(2)+'%',seg=(a,b,k)=>`<u class="${k}" style="left:${pc(a)};width:${((b-a)/(CI-AB)*100).toFixed(2)}%"></u>`;
+const bars=p=>`<span class="hb" aria-hidden="true">${seg(p.h.a,p.h.b,'w')}${p.h.c.map(c=>seg(c.a,c.b,c.k)).join('')}</span>`,axis='<div class="hx" aria-hidden="true"><span>8</span><span>10</span><span>12</span><span>14</span><span>16</span><span>18</span></div>';
+const key=`<div class="key">${Object.entries(KN).map(([k,n])=>`<span><i style="background:var(--${k})"></i>${n}</span>`).join('')}</div>`;
+const mio=p=>`<h3>${'Su'} horario</h3><p>De ${hh(p.h.a)} a ${hh(p.h.b)}. ${p.h.x}</p><div class="one">${bars(p)}${axis}</div><ul class="day">${p.h.c.map(c=>`<li><b>${h5(c.a)} a ${h5(c.b)}</b><span>${c.k==='m'?'Reunión de equipo.':c.s[4]}</span></li>`).join('')}</ul>`;
+const TU=[[8,16],[9,17],[10,18]];
+const hours=()=>{stop();tour=-1;fly=null;sel=null;day();side.innerHTML=`${top_}<h2>Los horarios</h2><p>La oficina abre de 8 a 18. Hay tres turnos y cada uno acomoda sus recreos y su almuerzo.</p>${key}${TU.map(([a,b])=>`<h3>Turno de ${a} a ${b}</h3>${T.filter(p=>!p.yo&&p.h.a===a*60&&p.h.b===b*60).map(p=>`<button class="hr" data-p="${p.id}" aria-label="${p.n}, de ${a} a ${b}. ${p.h.c.map(c=>KN[c.k]+' de '+h5(c.a)+' a '+h5(c.b)).join('. ')}."><span>${p.n.split(' ')[0]}</span>${bars(p)}</button>`).join('')}${axis}`).join('')}<h3>Cómo se organizan</h3><ul style="margin:0;padding-left:20px"><li>De 10 a 16 coinciden los tres turnos.</li><li>La reunión de equipo es de 11 a 11:45.</li><li>Almuerzan en tres tandas: a las 12, a las 13 y a las 14.</li><li>En Redes siempre queda alguien para responder.</li></ul>`;home();wake();side.scrollTop=0};
+const list=()=>{side.innerHTML=`<h2>16 agentes y 14 ambientes</h2><div class="now">Los integrantes son agentes de inteligencia artificial, no personas reales. Las decisiones las toma el área de Comunicación.</div><p class="soft">Tocá a alguien para ver cómo trabaja. Arrastrá para recorrer la oficina.</p><button class="pick" data-hours>Horarios, turnos y recreos<small>La oficina abre de 8 a 18</small></button><h3>Arman el plan</h3><div class="list">${eq(p=>OS[p.id]?.[3])}</div><h3>El resto del equipo</h3><div class="list">${eq(p=>!OS[p.id]?.[3])}</div><h3>Los ambientes</h3><div class="list">${R.map(r=>`<button data-r="${r.id}">${r.n}</button>`).join('')}</div>`};
+const who=p=>{const i=T.indexOf(p);side.innerHTML=`${top_}<h2>${p.n}</h2><p class="soft">${p.yo?'Trae los pedidos y decide.':`${p.r}. Agente de inteligencia artificial.`}</p><div class="now" id="nw">${doing(p)}</div>${mio(p)}${os(p)}<h3>${p.yo?'Qué hace':'Cómo trabaja'}</h3><ol>${p.how.map(s=>`<li>${s}</li>`).join('')}</ol><h3>${p.yo?'Qué aporta':'Qué entrega'}</h3><p>${p.out}</p><h3>Con quién ${p.yo?'se cruza':'se cruza'}</h3><div class="row">${p.w.map(x=>chip(by[x])).join('')}</div><h3>${'Su'} puesto</h3><div class="row"><button class="who" data-r="${p.room}">${room[p.room].n}</button></div><div class="nav"><button data-p="${T[(i+T.length-1)%T.length].id}">Anterior</button><button class="next" data-p="${T[(i+1)%T.length].id}">Siguiente</button></div>`};
+const here=r=>{const l=T.filter(p=>p.s!==HOME&&roomAt(p.s[0],p.s[1])===r);return l.length?`<div class="row">${l.map(chip).join('')}</div>`:'<p class="soft">Nadie por el momento.</p>'};
+const space=r=>{side.innerHTML=`${top_}<h2>${r.n}</h2><p>${r.t}</p><h3>Qué tiene</h3><ul style="margin:0;padding-left:20px">${r.k.map(k=>`<li>${k}</li>`).join('')}</ul><h3>Quién está ahora</h3><div id="hq">${here(r)}</div>`};
+const open=h=>{stop();tour=-1;fly=null;day();sel=h;const big=W>600?1:.8;if(h.how){who(h);const s=h.s===HOME?SP.work[h.id]:h.s;look(s[0]+.3,s[1]+.2,74*big,.9)}else{space(h);look(h.x+h.w/2,h.y+h.d/2,Math.min(W/((h.w+h.d)*C+1),Hh/((h.w+h.d)*S+2.6)),.7)}side.scrollTop=0};
+// ---------- Reloj ----------
+// mode: 'day' sigue la jornada, 'work' deja a todos en su puesto para el recorrido. live: hora real de Buenos Aires. run: jornada acelerada, 2 minutos por segundo
+let clk=AB,run=false,live=false;
+const real=()=>{const[a,b]=new Intl.DateTimeFormat('en-GB',{timeZone:'America/Argentina/Buenos_Aires',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return a*60+ +b},opened=()=>{const m=real();return m>=AB&&m<CI};
+const move=now=>{let i=0;T.forEach(p=>{const[s]=spot(p,clk);if(s===p.s)return;if(now)return put(p,s);send(p,s,s===HOME||gone(p)?i++*.45:0)});
+ if(sel?.how&&$('nw')&&tour<0){const x=doing(sel);if($('nw').textContent!==x)$('nw').textContent=x}else if(sel&&$('hq')){const x=here(sel);if($('hq').dataset.v!==x){$('hq').dataset.v=x;$('hq').innerHTML=x}}};
+const face_=()=>{const n={w:0,m:0,a:0,r:0,h:0};T.forEach(p=>n[spot(p,clk)[1]]++);const tot=T.length-n.h,l=[[n.w,'en su puesto'],[n.m,'en la reunión'],[n.a,'almorzando'],[n.r,'en recreo']].filter(x=>x[0]).map(x=>x.join(' '));
+ $('ct').textContent=h5(Math.floor(clk));$('cr').value=clk;$('cr').setAttribute('aria-valuetext',h5(Math.floor(clk)));side.style.setProperty('--now',pc(clk));
+ $('cs').textContent=(live?'Hora real. ':run?'Jornada acelerada. ':'')+(tot?l.join(', ').replace(/, ([^,]*)$/,' y $1')+'.':'La oficina cerró. Abre a las 8.');
+ $('cp').textContent=run?'Pausar':clk>=CI?'De nuevo':'Avanzar';$('cn').hidden=live||!opened()};
+let shown='';
+const setClk=(m,now)=>{clk=Math.max(AB,Math.min(CI,m));if(clk>=CI)run=false;move(now);const k=[Math.floor(clk),run,live].join();if(k!==shown){shown=k;face_()}wake()};
+const day=()=>{$('clock').hidden=false;if(mode!=='day'){mode='day';setClk(live?real():clk)}};
+const desks=()=>{mode='work';run=live=false;shown='';$('clock').hidden=true;T.forEach(p=>send(p,SP.work[p.id]));wake()};
+const sync=()=>{if(live&&mode==='day'){const m=real();if(m<AB||m>=CI){live=false;setClk(CI)}else setClk(m)}};
+setInterval(sync,5000);
+$('cr').addEventListener('input',e=>{run=live=false;setClk(+e.target.value)});
+$('cp').addEventListener('click',()=>{live=false;run=!run;if(run&&clk>=CI)start();else setClk(clk)});
+$('cn').addEventListener('click',()=>{run=false;live=true;sync()});
+const start=()=>{T.forEach(p=>put(p,HOME));setClk(AB)};
 const stop=()=>{clearTimeout(auto);auto=0};
 const next=()=>{clearTimeout(auto);auto=setTimeout(()=>{if(tour<0)return stop();if(tour>=TOUR.length-1){stop();go(tour);return}go(tour+1);next()},7500)};
-const choose=()=>{stop();tour=-1;fly=null;sel=null;side.innerHTML=`${top_}<h2>Verlos trabajar</h2><p class="soft">Elegí un pedido y seguí cómo pasa de un escritorio al otro.</p>${[PLAN,VIDEO].map((x,i)=>`<button class="pick" data-rec="${i}">${x.n}<small>${x.s.length} pasos</small></button>`).join('')}`;home();wake();side.scrollTop=0};
-const go=i=>{const prev=tour;if(mode!=='work')mood('work');tour=i;const[id,h,x]=TOUR[i],p=by[id];sel=p;fly=prev>=0&&prev<i&&!calm?{a:TOUR[prev][0],b:id,u:0}:null;look(p.s[0]+.3,p.s[1]+.2,W>600?58:44,.9);
+const choose=()=>{stop();tour=-1;fly=null;sel=null;day();side.innerHTML=`${top_}<h2>Verlos trabajar</h2><p class="soft">Elegí un pedido y seguí cómo pasa de un escritorio al otro.</p>${[PLAN,VIDEO].map((x,i)=>`<button class="pick" data-rec="${i}">${x.n}<small>${x.s.length} pasos</small></button>`).join('')}`;home();wake();side.scrollTop=0};
+const go=i=>{const prev=tour;if(mode!=='work')desks();tour=i;const[id,h,x]=TOUR[i],p=by[id];sel=p;fly=prev>=0&&prev<i&&!calm?{a:TOUR[prev][0],b:id,u:0}:null;look(p.s[0]+.3,p.s[1]+.2,W>600?58:44,.9);
  side.innerHTML=`<div class="top"><button data-home>Salir del recorrido</button></div><p class="soft">${REC.n}</p><div class="bar" aria-hidden="true">${TOUR.map((_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div><h2>${h}</h2><p>${x}</p><div class="now">${p.n}, ${p.r.toLowerCase()}</div>${i===TOUR.length-1?`<p class="soft">${REC.f}</p>`:`<button class="play" data-play>${auto?'Pausar':'Avanzar solo'}</button>`}<div class="nav"><button data-t="${i-1}" ${i?'':'disabled style="opacity:.4"'}>Anterior</button>${i<TOUR.length-1?`<button class="next" data-t="${i+1}">Pasárselo a ${by[TOUR[i+1][0]].n.split(' ')[0]}</button>`:'<button class="next" data-home>Terminar</button>'}</div>`;side.scrollTop=0};
-side.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('play'in d){if(auto){stop();b.textContent='Avanzar solo'}else{next();b.textContent='Pausar'}return}stop();if(d.rec){REC=[PLAN,VIDEO][+d.rec];TOUR=REC.s;tour=-1;go(0)}else if(d.p)open(by[d.p]);else if(d.r)open(room[d.r]);else if(d.t)go(+d.t);else if('home'in d){sel=null;tour=-1;fly=null;list();home();wake();side.scrollTop=0}});
-['work','meet','lunch','play'].forEach(m=>$('m-'+m).addEventListener('click',()=>{const spot={meet:'reuniones',lunch:'comedor',play:'juegos'}[m];stop();tour=-1;fly=null;mood(m);if(spot)open(room[spot]);else{sel=null;list();home();wake()}}));
+side.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if('play'in d){if(auto){stop();b.textContent='Avanzar solo'}else{next();b.textContent='Pausar'}return}stop();if(d.rec){REC=[PLAN,VIDEO][+d.rec];TOUR=REC.s;tour=-1;go(0)}else if(d.p)open(by[d.p]);else if(d.r)open(room[d.r]);else if(d.t)go(+d.t);else if('hours'in d)hours();else if('home'in d){sel=null;tour=-1;fly=null;day();list();home();wake();side.scrollTop=0}});
+document.querySelectorAll('.modes button').forEach(b=>b.addEventListener('click',()=>{const m=+b.dataset.h;run=live=false;mode='day';if(m===AB)start();else{setClk(m-1,true);setClk(m)}open(room[b.dataset.r])}));
 $('in').addEventListener('click',()=>zoom(1.4));$('out').addEventListener('click',()=>zoom(1/1.4));$('all').addEventListener('click',()=>{home();wake()});$('go').addEventListener('click',choose);
 // ---------- Trabajos terminados ----------
 // t: tipo (v video, f placas, g textos, i imprimir), e: estado, k: ok | f falta algo | v versión anterior, q: quiénes
@@ -483,8 +553,8 @@ jobs.addEventListener('click',e=>{if(e.target===jobs)return jobs.close();const b
  else if(d.p){jobs.close();open(by[d.p])}});
 jb.addEventListener('play',e=>jb.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 side.addEventListener('click',e=>{const b=e.target.closest('[data-job]');if(b){stop();jy=0;jlist();jobs.showModal();job(b.dataset.job)}});
-list();document.fonts?.ready.then(wake);
-self.__o={T,render,step,cam:()=>cam,mood,open,by,room};
+list();live=opened();run=!live&&!calm;setClk(live?real():h_(10),true);document.fonts?.ready.then(wake);
+self.__o={T,render,step,cam:()=>cam,open,by,room,spot,setClk,HOME,SP,roomAt,clk:()=>clk};
 }
 </script>
 </body>
